@@ -68,6 +68,22 @@ Python returns a plain text response
 Nginx returns its version in the HTML footer  
 Apache includes its name in the page body
 
+### Identifying Web Servers Questions
+
+**What value does the Server header return for the Python HTTP Server running on port 8000? (Answer Format: SimpleHTTP/X.X Python/X.X.X)**
+
+`curl -sI 10.67.189.16:8000`
+
+
+**Which HTTP header reveals the application framework running on port 3000?**
+
+`curl -sI 10.67.189.16:3000`
+
+
+**What web server software is running on port 8080?**
+
+`curl -sI 10.67.189.16:8080`
+
 ## Common Misconfigurations Across Servers
 
 ### Security Headers
@@ -139,6 +155,14 @@ Not useful for stealthy testing
         
 ```
 
+### Common Miconfigurations Questions
+
+**What finding text does Nikto report when it detects directory indexing on the /files/ path?**
+ 
+```bash  
+for port in 80 8000 3000 8080; do echo "=== Port $port ==="; nikto -h http://10.67.189.16:$port/; done
+```
+
 ## Python HTTP Server
 
 ```python
@@ -166,7 +190,7 @@ Risks:
 - requires no actual exploitation
 - No vulnerability to trigger
 
-### Pythong Directory Listing
+### Python Directory Listing
 
 Generates own `index.html` listing every available file
 If no directory listing is shown developer has overriddent the default file
@@ -211,6 +235,19 @@ INSERT INTO users VALUES (2, 'jsmith', 'jsmith@company.com');
 -- End of dump
 ```
 
+### Python Server Questions
+
+**What database password is stored in the .env file served by the Python HTTP Server?**
+
+`:> curl -s 10.67.189.16:8000`  
+
+**What is the flag found inside the backup archive served by the Python HTTP Server?**
+
+`:> curl 10.67.189.16:8000/backup.zip --output /tmp/backup.zip`  
+`grep -i flag /tmp/backup.zip`  
+
+
+
 ## Apache 2
 
 Most commonly deployed web server  
@@ -240,6 +277,7 @@ Server: Apache/2.4.58 (Ubuntu)
 - Might be enabled intentionally for internal file sharing.
 - Might be left on accidently, allowing access to sensitive data
 
+Find directories and visit directories in the browser
 Threat actors will read every file in a directory, regardless of file type  
 
 ### The mod_status Page
@@ -278,6 +316,16 @@ Key files include:
 
 - .bak files frequently contain configuraiton, credentials, or source code
 - .htpasswd stores usernames and hashed passwords  
+
+### Apache Questions
+
+**What Apache module exposes real-time server statistics at /server-status?**
+
+in the text  
+
+**What is the flag found in the /files/ directory on Apache?**
+
+In the browser
 
 ## Node.js (Express)
 
@@ -395,6 +443,18 @@ But "meant to be public" is different from "contains only public information.
 `express.static()` silently returns a 404 for dotfiles by default.  
 Requires shell access or a different route to reach the dotfile.  
 
+### NODE.js Questions
+
+**What value does the NODE_ENV variable have in the debug endpoint response?**
+
+`:> curl -s http://10.67.131.190:3000/api/debug/env`
+
+
+**What is the flag found in the static files served by the Node.js application?**
+
+`:> curl -s http://10.67.131.190:3000/static/config.js`
+
+
 ## NGINX
 
 configuration files live in /etc/nginx/ on Ubuntu  
@@ -481,3 +541,11 @@ Output is shorthand, uses unlabeled data
 - total accepted connections: 15
 - total handled connections: 16
 - total requests since server started: 17  
+
+### NGINX Questions
+
+**What Nginx directive enables directory listing in a location block?**
+
+**What URL path exposes Nginx connection statistics?**
+
+**What is the flag found in the directory listing on port 8080?**
